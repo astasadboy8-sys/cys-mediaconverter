@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+release/
+output/
+*.spec.bak
+
+# FFmpeg binary (~85 MB) — download separately, see README
+bin/
+*.exe
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYS MediaConverter PRO — Modern Media Transcoder</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/png" href="/assets/app_icon.png">
+  <link rel="icon" type="image/x-icon" href="/assets/app_icon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="notranslate" translate="no">
+
+  <div class="app-window">
+    <!-- ════════════════════════════════════════════════════════════
+         1. TOP HEADER (Brand Left, Mode Tabs Right)
+    ════════════════════════════════════════════════════════════ -->
+    <header class="header-bar">
+      <div class="header-left">
+        <img src="/assets/app_icon.png" alt="CYS MediaConverter Logo" class="brand-logo">
+        <div class="brand-info">
+          <span class="brand-title">CYS MediaConverter</span>
+          <span class="badge-pro">PRO v2.2</span>
+        </div>
+        <button class="btn-console-log" id="btnNavLogs" title="Buka Log Konsol">
+          <span>📜</span> Log
+        </button>
+      </div>
+
+      <!-- Segmented Mode Buttons (Matching original GUI top-right layout) -->
+      <nav class="mode-segmented-tabs" id="modeTabs">
+        <button class="tab-btn active" data-mode="video">
+          <span>🎬</span> Video to MP4
+        </button>
+        <button class="tab-btn" data-mode="audio">
+          <span>🎵</span> Audio to MP3
+        </button>
+        <button class="tab-btn" data-mode="image">
+          <span>🖼️</span> Kompres Gambar
+        </button>
+        <button class="tab-btn" data-mode="extract">
+          <span>🎙️</span> Ekstrak Audio
+        </button>
+      </nav>
+    </header>
+
+    <!-- ════════════════════════════════════════════════════════════
+         2. ACTION BAR (Add Files, Folder, Clear, Queue Stats)
+    ════════════════════════════════════════════════════════════ -->
+    <div class="action-bar">
+      <div class="action-left">
+        <button class="btn-primary" id="btnAddFiles">
+          <span>➕</span> Tambah File
+        </button>
+        <button class="btn-secondary" id="btnAddFolder">
+          <span>📁</span> Tambah Folder
+        </button>
+        <button class="btn-subtle" id="btnClearQueue">
+          <span>🗑️</span> Bersihkan Daftar
+        </button>
+        <span class="badge-mode-current" id="lblModeBadge">Mode: Video MP4</span>
+      </div>
+
+      <div class="action-right">
+        <span class="queue-stat-label" id="lblQueueCount">Antrean: 0 file (0 B)</span>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════
+         3. QUEUE TABLE CONTAINER (Center Expanding Area)
+    ════════════════════════════════════════════════════════════ -->
+    <section class="table-container">
+      <div class="table-header-row">
+        <div class="th-col col-name">Nama File</div>
+        <div class="th-col col-orig">Ukuran Asal</div>
+        <div class="th-col col-status">Status</div>
+        <div class="th-col col-result" id="colHeaderResult">Ukuran MP4</div>
+        <div class="th-col col-savings">Hemat</div>
+        <div class="th-col col-action">Aksi</div>
+      </div>
+
+      <div class="table-body-scroll" id="queueList">
+        <!-- Empty State Dropzone -->
+        <div class="dropzone-empty" id="dropzoneEmpty">
+          <div class="dropzone-icon" id="dropzoneIcon">🎬</div>
+          <div class="dropzone-title" id="lblEmptyTitle">Belum ada file dalam antrean</div>
+          <div class="dropzone-desc">
+            Tarik &amp; Lepas (Drag &amp; Drop) file video, gambar, atau audio langsung ke sini<br>
+            atau klik tombol <strong>"+ Tambah File"</strong> di atas.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         4. CONFIGURATION PANEL (Symmetrical 2x3 Grid)
+    ════════════════════════════════════════════════════════════ -->
+    <section class="settings-card">
+      <!-- VIDEO PANEL -->
+      <div class="panel-grid-2x3" id="panelVideo">
+        <!-- ROW 0 -->
+        <div class="grid-cell">
+          <label class="cell-label">📐 Resolusi Video:</label>
+          <select class="cell-select" id="selVideoRes">
+            <option value="720p" selected>720p (16:9 - HD)</option>
+            <option value="1080p">1080p (16:9 - Full HD)</option>
+            <option value="4K">4K (16:9 - Ultra HD)</option>
+            <option value="Original">Original (Rasio Asli)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🎞️ Framerate (FPS):</label>
+          <select class="cell-select" id="selVideoFps">
+            <option value="30" selected>30</option>
+            <option value="60">60</option>
+            <option value="Original">Original</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">⚡ Video Codec:</label>
+          <select class="cell-select" id="selVideoCodec">
+            <option value="H.264 (Universal MP4)" selected>H.264 (Universal MP4)</option>
+            <option value="H.265 / HEVC (Ukuran Lebih Kecil 40-50%)">H.265 / HEVC (Ukuran Lebih Kecil 40-50%)</option>
+          </select>
+        </div>
+
+        <!-- ROW 1 -->
+        <div class="grid-cell">
+          <label class="cell-label">🎯 Video Bitrate:</label>
+          <select class="cell-select" id="selVideoBitrate">
+            <!-- Populated dynamically via JS -->
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🏷️ Penamaan File (Opsional):</label>
+          <input type="text" class="cell-input" id="txtCustomNameVideo" placeholder="Contoh: stream (-> stream_1, stream_2...)">
+        </div>
+
+        <div class="grid-cell">
+          <div class="dest-control-box">
+            <label class="cell-label">📂 Folder Tujuan (Output):</label>
+            <div class="dest-path-row">
+              <div class="dest-path-label" id="lblOutputDirDisplay" title="Folder Tujuan">
+                [Otomatis: &lt;Folder Asal&gt;\output\]
+              </div>
+              <button class="btn-dest-change" id="btnChangeFolder">Ubah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIO PANEL -->
+      <div class="panel-grid-2x3" id="panelAudio" style="display: none;">
+        <!-- ROW 0 -->
+        <div class="grid-cell">
+          <label class="cell-label">🎯 Profil Preset:</label>
+          <select class="cell-select" id="selAudioPreset">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">⚡ Kualitas / Bitrate MP3:</label>
+          <select class="cell-select" id="selAudioBitrate">
+            <option value="64k">64k (Sangat Kecil)</option>
+            <option value="96k">96k (Podcast/Voice)</option>
+            <option value="128k">128k (Standar Hemat)</option>
+            <option value="160k">160k</option>
+            <option value="192k" selected>192k (Musik Jernih - Rekomendasi)</option>
+            <option value="256k">256k</option>
+            <option value="320k">320k (Studio Maksimal)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🎚️ Saluran Audio:</label>
+          <select class="cell-select" id="selAudioChannels">
+            <option value="Stereo" selected>Stereo</option>
+            <option value="Mono (Hemat Ukuran 50%)">Mono (Hemat Ukuran 50%)</option>
+            <option value="Pertahankan Asli">Pertahankan Asli</option>
+          </select>
+        </div>
+
+        <!-- ROW 1 -->
+        <div class="grid-cell">
+          <label class="cell-label">✨ Peningkatan Suara:</label>
+          <div class="toggle-card" id="switchClarity">
+            <span class="toggle-text">Kejernihan Vokal (Clarity EQ)</span>
+            <div class="toggle-slider"></div>
+          </div>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🔊 Standar Volume:</label>
+          <div class="toggle-card" id="switchNormalize">
+            <span class="toggle-text">Normalisasi Volume (EBU R128)</span>
+            <div class="toggle-slider"></div>
+          </div>
+        </div>
+
+        <div class="grid-cell">
+          <div class="dest-control-box">
+            <label class="cell-label">📂 Folder Tujuan (Output):</label>
+            <div class="dest-path-row">
+              <div class="dest-path-label" id="lblOutputDirDisplayAudio" title="Folder Tujuan">
+                [Otomatis: &lt;Folder Asal&gt;\output\]
+              </div>
+              <button class="btn-dest-change" id="btnChangeFolderAudio">Ubah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGE PANEL -->
+      <div class="panel-grid-2x3" id="panelImage" style="display: none;">
+        <!-- ROW 0 -->
+        <div class="grid-cell">
+          <label class="cell-label">🎯 Target Ukuran File:</label>
+          <select class="cell-select" id="selImgTargetSize">
+            <option value="Maks 2 MB (YouTube Thumbnail)" selected>Maks 2 MB (YouTube Thumbnail)</option>
+            <option value="Maks 1 MB">Maks 1 MB</option>
+            <option value="Maks 500 KB">Maks 500 KB</option>
+            <option value="Maks 200 KB">Maks 200 KB</option>
+            <option value="Maks 100 KB">Maks 100 KB</option>
+            <option value="Original (Tanpa Batas Ukuran)">Original (Tanpa Batas Ukuran)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <div class="cell-label-row">
+            <label class="cell-label">📐 Resolusi / Dimensi:</label>
+            <label class="checkbox-badge" id="lblImgCropBadge" title="Otomatis pangkas tengah (center-crop) agar tepat memenuhi rasio 16:9 tanpa gepeng">
+              <input type="checkbox" id="chkImgCrop" class="checkbox-mini">
+              <span id="txtImgCropBadge">Crop Pas 16:9</span>
+            </label>
+          </div>
+          <select class="cell-select" id="selImgRes">
+            <option value="1280x720 (16:9 - YouTube HD)" selected>1280x720 (16:9 - YouTube HD)</option>
+            <option value="1920x1080 (16:9 - Full HD)">1920x1080 (16:9 - Full HD)</option>
+            <option value="1080x1080 (1:1 - Instagram / Square)">1080x1080 (1:1 - Instagram / Square)</option>
+            <option value="800x600 (4:3 - Standar)">800x600 (4:3 - Standar)</option>
+            <option value="640x480 (4:3 - Klasik)">640x480 (4:3 - Klasik)</option>
+            <option value="Original (Pertahankan Dimensi Asli)">Original (Pertahankan Dimensi Asli)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🎨 Format Output:</label>
+          <select class="cell-select" id="selImgFmt">
+            <option value="JPG (Paling Kompatibel - Rekomendasi)" selected>JPG (Paling Kompatibel - Rekomendasi)</option>
+            <option value="PNG (Transparansi)">PNG (Transparansi)</option>
+            <option value="WebP (Modern Web)">WebP (Modern Web)</option>
+          </select>
+        </div>
+
+        <!-- ROW 1 -->
+        <div class="grid-cell">
+          <label class="cell-label">⚡ Ketajaman Visual:</label>
+          <select class="cell-select" id="selImgQuality">
+            <option value="Maksimal (95%)">Maksimal (95%)</option>
+            <option value="Tinggi / Tajam (92% - Rekomendasi)" selected>Tinggi / Tajam (92% - Rekomendasi)</option>
+            <option value="Standar (85%)">Standar (85%)</option>
+            <option value="Menengah (75%)">Menengah (75%)</option>
+            <option value="Maksimal Kompres (60%)">Maksimal Kompres (60%)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🏷️ Penamaan File (Opsional):</label>
+          <input type="text" class="cell-input" id="txtCustomNameImg" placeholder="Contoh: thumb (-> thumb_1, thumb_2...)">
+        </div>
+
+        <div class="grid-cell">
+          <div class="dest-control-box">
+            <label class="cell-label">📂 Folder Tujuan (Output):</label>
+            <div class="dest-path-row">
+              <div class="dest-path-label" id="lblOutputDirDisplayImg" title="Folder Tujuan">
+                [Otomatis: &lt;Folder Asal&gt;\output\]
+              </div>
+              <button class="btn-dest-change" id="btnChangeFolderImg">Ubah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXTRACT AUDIO PANEL -->
+      <div class="panel-grid-2x3" id="panelExtract" style="display: none;">
+        <!-- ROW 0 -->
+        <div class="grid-cell">
+          <label class="cell-label">⚡ Bitrate MP3 Ekstrak:</label>
+          <select class="cell-select" id="selExtractBitrate">
+            <option value="128k">128k (Standar Rekomendasi)</option>
+            <option value="192k" selected>192k (Musik Jernih)</option>
+            <option value="320k">320k (Studio Maksimal)</option>
+          </select>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">✨ Peningkatan Suara:</label>
+          <div class="toggle-card" id="switchExtractClarity">
+            <span class="toggle-text">Kejernihan Vokal (Clarity EQ)</span>
+            <div class="toggle-slider"></div>
+          </div>
+        </div>
+
+        <div class="grid-cell">
+          <label class="cell-label">🔊 Standar Volume:</label>
+          <div class="toggle-card" id="switchExtractNormalize">
+            <span class="toggle-text">Normalisasi Volume (EBU R128)</span>
+            <div class="toggle-slider"></div>
+          </div>
+        </div>
+
+        <!-- ROW 1 -->
+        <div class="grid-cell" style="grid-column: span 2;">
+          <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5; padding: 4px;">
+            💡 <em>Ekstrak audio langsung mengambil trek suara dari video (WebM, MKV, MP4, MOV) dan menyimpannya menjadi MP3 murni dengan kualitas studio.</em>
+          </div>
+        </div>
+
+        <div class="grid-cell">
+          <div class="dest-control-box">
+            <label class="cell-label">📂 Folder Tujuan (Output):</label>
+            <div class="dest-path-row">
+              <div class="dest-path-label" id="lblOutputDirDisplayExtract" title="Folder Tujuan">
+                [Otomatis: &lt;Folder Asal&gt;\output\]
+              </div>
+              <button class="btn-dest-change" id="btnChangeFolderExtract">Ubah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         5. FOOTER & PROGRESS CONTROLS (Bottom Bar)
+    ════════════════════════════════════════════════════════════ -->
+    <footer class="footer-bar">
+      <!-- Top Row: Status left, Savings right -->
+      <div class="footer-status-row">
+        <div class="status-indicator-box">
+          <div class="status-dot" id="statusDot"></div>
+          <span class="status-msg" id="lblStatusText">Siap untuk konversi.</span>
+        </div>
+        <div class="savings-summary-badge" id="lblTotalSavings">
+          <!-- Populated upon completion -->
+        </div>
+      </div>
+
+      <!-- Middle: Progress Bar -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+
+      <!-- Bottom Row: Open folder left, Cancel & Start right -->
+      <div class="footer-button-row">
+        <button class="btn-footer-folder" id="btnOpenOutputFolder" disabled>
+          <span>📁</span> Buka Folder Hasil
+        </button>
+
+        <div class="footer-right-actions">
+          <button class="btn-footer-cancel" id="btnCancel">
+            <span>⏹</span> Batal
+          </button>
+          <button class="btn-footer-start" id="btnStartConvert">
+            <span>▶</span> Mulai Konversi ke MP4
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════
+       LOG MODAL / CONSOLE DRAWER
+  ════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalLogs">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📜 Log Eksekusi MediaConverter</div>
+        <button class="modal-close" id="btnCloseLogs">&times;</button>
+      </div>
+      <div class="modal-body" id="modalLogBody">
+[SYSTEM] MediaConverter Web Engine Siap.
+[ENGINE] FFmpeg 7.1 internal terdeteksi.
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
